@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CittaMobi — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand:#1A5FA8; --brand-dark:#0D3F73; --brand-light:#E8F1FB;
+    --accent:#00B37E; --accent-light:#E6F7F2;
+    --bg:#F5F7FA; --surface:#FFFFFF; --border:#E2E6EE;
+    --text:#14213D; --muted:#6B7280;
+    --radius:14px; --radius-sm:8px;
+    --shadow:0 2px 12px rgba(26,95,168,0.08);
+    --shadow-md:0 4px 20px rgba(26,95,168,0.12);
+    --ease:cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+  .dark {
+    --bg:#0F1623; --surface:#1A2333; --border:#2A3650;
+    --text:#E8EDF5; --muted:#8A97AE;
+    --brand-light:rgba(26,95,168,0.20); --accent-light:rgba(0,179,126,0.15);
+    --shadow:0 2px 12px rgba(0,0,0,0.30); --shadow-md:0 4px 20px rgba(0,0,0,0.40);
+  }
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; transition:background .3s var(--ease),color .3s var(--ease); }
+  a{text-decoration:none;color:inherit}
+  button{font-family:'DM Sans',sans-serif;cursor:pointer}
+  :focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:var(--radius-sm)}
+
+  /* NAV */
+  nav { background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;height:62px;display:flex;align-items:center;justify-content:space-between;transition:background .3s,border-color .3s; }
+  .nav-logo{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--brand);letter-spacing:-.5px;display:flex;align-items:center;gap:6px}
+  .nav-logo .dot{color:var(--accent)}
+  .nav-links{display:flex;gap:4px}
+  .nav-links a{font-size:14px;font-weight:500;color:var(--muted);padding:8px 14px;border-radius:var(--radius-sm);transition:color .15s,background .15s}
+  .nav-links a:hover,.nav-links a.active{color:var(--brand);background:var(--brand-light)}
+  .nav-right{display:flex;align-items:center;gap:10px}
+  .theme-btn{width:38px;height:38px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;color:var(--text);transition:background .15s,border-color .15s,transform .2s}
+  .theme-btn:hover{border-color:var(--brand);transform:rotate(18deg)}
+
+  /* AUTH PAGE */
+  .auth-page{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 24px}
+  .auth-wrap {
+    display:grid;grid-template-columns:1fr 1fr;
+    max-width:800px;width:100%;
+    background:var(--surface);border:1px solid var(--border);border-radius:20px;
+    overflow:hidden;box-shadow:var(--shadow-md);
+    transition:background .3s,border-color .3s;
+  }
+
+  /* LEFT PANEL */
+  .auth-left {
+    background:linear-gradient(145deg, var(--brand-dark) 0%, var(--brand) 100%);
+    padding:52px 42px;
+    display:flex;flex-direction:column;justify-content:space-between;
+    position:relative;overflow:hidden;
+  }
+  .auth-left::before { content:'';position:absolute;width:320px;height:320px;background:rgba(255,255,255,0.04);border-radius:50%;top:-100px;right:-80px; }
+  .auth-left::after  { content:'';position:absolute;width:180px;height:180px;background:rgba(0,179,126,0.14);border-radius:50%;bottom:-50px;left:20px; }
+  .left-logo{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:#fff;position:relative;z-index:1}
+  .left-logo span{color:#6EDDB8}
+  .left-body{position:relative;z-index:1}
+  .left-body h2{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:#fff;margin-bottom:12px;line-height:1.3}
+  .left-body p{font-size:14px;color:rgba(255,255,255,0.65);line-height:1.6;margin-bottom:24px}
+  .left-features{display:flex;flex-direction:column;gap:12px}
+  .feature-item{display:flex;align-items:center;gap:10px}
+  .feature-icon{width:30px;height:30px;background:rgba(255,255,255,0.12);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+  .feature-text{font-size:13px;color:rgba(255,255,255,0.82)}
+  .left-footer{font-size:11px;color:rgba(255,255,255,0.35);position:relative;z-index:1}
+
+  /* RIGHT PANEL */
+  .auth-right{padding:48px 42px}
+
+  /* TABS */
+  .auth-tabs{display:flex;gap:2px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:4px;margin-bottom:28px;transition:background .3s,border-color .3s}
+  .auth-tab{flex:1;padding:9px;border-radius:6px;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;border:none;background:transparent;text-align:center;transition:background .15s,color .15s,box-shadow .15s}
+  .auth-tab.active{background:var(--surface);color:var(--brand);box-shadow:0 1px 4px rgba(0,0,0,0.10)}
+
+  /* FORM */
+  .form-group{margin-bottom:16px}
+  .form-label{font-size:13px;font-weight:500;color:var(--text);display:block;margin-bottom:6px;transition:color .3s}
+  .form-input {
+    width:100%;padding:12px 14px;
+    background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);
+    font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;
+    transition:border-color .15s,background .15s,box-shadow .15s,color .3s;
+  }
+  .form-input::placeholder{color:var(--muted)}
+  .form-input:focus{border-color:var(--brand);background:var(--surface);box-shadow:0 0 0 3px rgba(26,95,168,0.10)}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .form-forgot{text-align:right;margin-top:-8px;margin-bottom:16px}
+  .form-forgot a{font-size:12px;color:var(--brand)}
+  .form-forgot a:hover{text-decoration:underline}
+
+  /* BTN */
+  .btn-login {
+    width:100%;padding:13px;background:var(--brand);color:#fff;border:none;border-radius:var(--radius-sm);
+    font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;margin-bottom:16px;
+    position:relative;overflow:hidden;
+    transition:background .15s,box-shadow .15s,transform .12s;
+  }
+  .btn-login::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.12),transparent);transform:translateX(-100%);transition:transform .55s var(--ease)}
+  .btn-login:hover::before{transform:translateX(100%)}
+  .btn-login:hover{background:var(--brand-dark);box-shadow:0 4px 14px rgba(26,95,168,0.28)}
+  .btn-login:active{transform:scale(0.98)}
+
+  /* DIVIDER */
+  .divider{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .div-line{flex:1;height:1px;background:var(--border)}
+  .div-txt{font-size:12px;color:var(--muted)}
+
+  /* GOOGLE BTN */
+  .btn-google {
+    width:100%;padding:11px;background:var(--surface);color:var(--text);
+    border:1.5px solid var(--border);border-radius:var(--radius-sm);
+    font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    transition:border-color .15s,background .15s,transform .12s;
+  }
+  .btn-google:hover{border-color:var(--brand);background:var(--brand-light);transform:translateY(-1px)}
+  .btn-google:active{transform:scale(0.98)}
+
+  /* FOOTER TEXT */
+  .auth-footer-txt{text-align:center;margin-top:20px;font-size:13px;color:var(--muted)}
+  .auth-footer-txt a{color:var(--brand);font-weight:500}
+  .auth-footer-txt a:hover{text-decoration:underline}
+  .terms-note{font-size:11px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5}
+  .terms-note a{color:var(--brand)}
+
+  /* INPUT STRENGTH */
+  .strength-bar{display:flex;gap:3px;margin-top:6px}
+  .strength-seg{flex:1;height:3px;border-radius:999px;background:var(--border);transition:background .3s}
+  .strength-seg.s1{background:#E74C3C}
+  .strength-seg.s2{background:#F39C12}
+  .strength-seg.s3,.strength-seg.s4{background:var(--accent)}
+
+  /* ANIMATIONS */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .anim{animation:fadeUp .4s var(--ease) both}
+  .d1{animation-delay:60ms}.d2{animation-delay:110ms}
+
+  footer{background:var(--surface);border-top:1px solid var(--border);padding:14px 24px;text-align:center;font-size:12px;color:var(--muted);transition:background .3s,border-color .3s}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">Citta<span class="dot">Mobi</span></a>
+  <div class="nav-links">
+    <a href="index.html">Início</a>
+    <a href="busca-rotas.html">Busca de Rotas</a>
+    <a href="favoritos.html">Favoritos</a>
+    <a href="login.html" class="active">Entrar</a>
+  </div>
+  <div class="nav-right">
+    <button class="theme-btn" id="themeBtn" aria-label="Alternar dark mode">🌙</button>
+  </div>
+</nav>
+
+<div class="auth-page">
+  <div class="auth-wrap anim d1">
+
+    <!-- LEFT -->
+    <div class="auth-left">
+      <div class="left-logo">Citta<span>Mobi</span></div>
+      <div class="left-body">
+        <h2>Mobilidade urbana mais fácil para você</h2>
+        <p>Acesse rotas em tempo real, salve favoritos e acompanhe seu ônibus de onde estiver.</p>
+        <div class="left-features">
+          <div class="feature-item">
+            <div class="feature-icon">🕐</div>
+            <span class="feature-text">Previsão de chegada em tempo real</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">⭐</div>
+            <span class="feature-text">Linhas e pontos favoritos salvos</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">📡</div>
+            <span class="feature-text">Modo Viagem gratuito, sem bloqueios</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">🚫</div>
+            <span class="feature-text">Zero anúncios intrusivos</span>
+          </div>
+        </div>
+      </div>
+      <div class="left-footer">Redesign com Propósito: da Dor do Usuário à Interface Funcional · Projeto A3  · 2026</div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="auth-right">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login"    onclick="showForm('login')">Entrar</button>
+        <button class="auth-tab"        id="tab-cadastro" onclick="showForm('cadastro')">Criar conta</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="form-login">
+        <div class="form-group anim d1">
+          <label class="form-label" for="login-email">E-mail</label>
+          <input class="form-input" id="login-email" type="email" placeholder="seu@email.com" autocomplete="email">
+        </div>
+        <div class="form-group anim d2">
+          <label class="form-label" for="login-senha">Senha</label>
+          <input class="form-input" id="login-senha" type="password" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <div class="form-forgot anim d2">
+          <a href="#">Esqueci minha senha</a>
+        </div>
+        <button class="btn-login" onclick="window.location.href='index.html'" aria-label="Entrar na conta">
+          Entrar
+        </button>
+        <div class="divider">
+          <div class="div-line"></div>
+          <span class="div-txt">ou continue com</span>
+          <div class="div-line"></div>
+        </div>
+        <button class="btn-google" aria-label="Entrar com Google">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Continuar com Google
+        </button>
+        <div class="terms-note">
+          Ao entrar, você concorda com os <a href="#">Termos de uso</a> e a <a href="#">Política de privacidade</a>.
+        </div>
+        <div class="auth-footer-txt">
+          Não tem conta? <a href="#" onclick="showForm('cadastro');return false">Criar conta grátis</a>
+        </div>
+      </div>
+
+      <!-- CADASTRO -->
+      <div id="form-cadastro" style="display:none">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="cad-nome">Nome</label>
+            <input class="form-input" id="cad-nome" type="text" placeholder="Ana" autocomplete="given-name">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cad-sobrenome">Sobrenome</label>
+            <input class="form-input" id="cad-sobrenome" type="text" placeholder="Clara" autocomplete="family-name">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cad-email">E-mail</label>
+          <input class="form-input" id="cad-email" type="email" placeholder="seu@email.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cad-senha">Senha</label>
+          <input class="form-input" id="cad-senha" type="password" placeholder="Mínimo 8 caracteres" oninput="checkStrength(this.value)" autocomplete="new-password">
+          <div class="strength-bar" id="strengthBar" style="display:none">
+            <div class="strength-seg" id="s1"></div>
+            <div class="strength-seg" id="s2"></div>
+            <div class="strength-seg" id="s3"></div>
+            <div class="strength-seg" id="s4"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cad-confirma">Confirmar senha</label>
+          <input class="form-input" id="cad-confirma" type="password" placeholder="Repita a senha" autocomplete="new-password">
+        </div>
+        <button class="btn-login" onclick="window.location.href='index.html'" aria-label="Criar conta gratuita">
+          Criar conta grátis
+        </button>
+        <div class="terms-note">
+          Ao criar conta, você concorda com os <a href="#">Termos de uso</a> e a <a href="#">Política de privacidade</a>.
+        </div>
+        <div class="auth-footer-txt">
+          Já tem conta? <a href="#" onclick="showForm('login');return false">Entrar</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer>Redesign com Propósito: da Dor do Usuário à Interface Funcional · Projeto A3  · 2026</footer>
+
+<script>
+  // Dark mode
+  const btn = document.getElementById('themeBtn');
+  function applyTheme(t) {
+    document.body.classList.toggle('dark', t === 'dark');
+    btn.textContent = t === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem('cm-theme', t);
+  }
+  const saved = localStorage.getItem('cm-theme') || (window.matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+  applyTheme(saved);
+  btn.addEventListener('click', () => applyTheme(document.body.classList.contains('dark') ? 'light' : 'dark'));
+
+  // Trocar formulários
+  function showForm(form) {
+    document.getElementById('form-login').style.display    = form === 'login'    ? 'block' : 'none';
+    document.getElementById('form-cadastro').style.display = form === 'cadastro' ? 'block' : 'none';
+    document.getElementById('tab-login').classList.toggle('active', form === 'login');
+    document.getElementById('tab-cadastro').classList.toggle('active', form === 'cadastro');
+  }
+
+  // Barra de força da senha
+  function checkStrength(val) {
+    const bar = document.getElementById('strengthBar');
+    bar.style.display = val.length ? 'flex' : 'none';
+    const segs = [document.getElementById('s1'),document.getElementById('s2'),document.getElementById('s3'),document.getElementById('s4')];
+    segs.forEach(s => { s.className = 'strength-seg'; });
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    for (let i = 0; i < score; i++) segs[i].classList.add('s' + (score));
+  }
+</script>
+</body>
+</html>

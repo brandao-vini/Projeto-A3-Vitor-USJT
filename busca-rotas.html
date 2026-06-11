@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CittaMobi — Busca de Rotas</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand:        #1A5FA8;
+    --brand-dark:   #0D3F73;
+    --brand-light:  #E8F1FB;
+    --accent:       #00B37E;
+    --accent-light: #E6F7F2;
+    --warn-bg:      #FFF8E6;
+    --warn-border:  #FFD966;
+    --warn-text:    #7A5C00;
+    --bg:           #F5F7FA;
+    --surface:      #FFFFFF;
+    --border:       #E2E6EE;
+    --text:         #14213D;
+    --muted:        #6B7280;
+    --radius:       14px;
+    --radius-sm:    8px;
+    --shadow:       0 2px 12px rgba(26,95,168,0.08);
+    --shadow-md:    0 4px 20px rgba(26,95,168,0.12);
+    --ease:         cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+  .dark {
+    --bg:           #0F1623;
+    --surface:      #1A2333;
+    --border:       #2A3650;
+    --text:         #E8EDF5;
+    --muted:        #8A97AE;
+    --brand-light:  rgba(26,95,168,0.20);
+    --accent-light: rgba(0,179,126,0.15);
+    --warn-bg:      rgba(255,200,0,0.08);
+    --warn-border:  rgba(255,200,0,0.25);
+    --warn-text:    #E6C860;
+    --shadow:       0 2px 12px rgba(0,0,0,0.30);
+    --shadow-md:    0 4px 20px rgba(0,0,0,0.40);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh;
+    transition: background 0.3s var(--ease), color 0.3s var(--ease);
+  }
+  a { text-decoration: none; color: inherit; }
+  button { font-family: 'DM Sans', sans-serif; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; border-radius: var(--radius-sm); }
+
+  /* NAV */
+  nav {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 24px; height: 62px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    transition: background 0.3s var(--ease), border-color 0.3s var(--ease);
+  }
+  .nav-logo { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: var(--brand); letter-spacing: -0.5px; display: flex; align-items: center; gap: 6px; }
+  .nav-logo .dot { color: var(--accent); }
+  .nav-links { display: flex; gap: 4px; }
+  .nav-links a { font-size: 14px; font-weight: 500; color: var(--muted); padding: 8px 14px; border-radius: var(--radius-sm); transition: color 0.15s, background 0.15s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--brand); background: var(--brand-light); }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .theme-btn {
+    width: 38px; height: 38px; background: var(--bg); border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
+    font-size: 17px; cursor: pointer; color: var(--text);
+    transition: background 0.15s, border-color 0.15s, transform 0.2s;
+  }
+  .theme-btn:hover { border-color: var(--brand); transform: rotate(18deg); }
+  .nav-avatar {
+    width: 36px; height: 36px; background: var(--brand); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 13px; font-weight: 700;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .nav-avatar:hover { transform: scale(1.08); box-shadow: 0 0 0 3px var(--brand-light); }
+
+  /* LAYOUT */
+  .page-wrap {
+    max-width: 1040px; margin: 0 auto;
+    padding: 28px 24px 60px;
+    display: grid; grid-template-columns: 360px 1fr; gap: 20px;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    transition: background 0.3s var(--ease), border-color 0.3s var(--ease);
+  }
+  .card-pad { padding: 20px; }
+  .card-title { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+  /* SIDEBAR */
+  .sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+  /* ROUTE INPUTS */
+  .route-inputs { display: flex; flex-direction: column; gap: 10px; }
+  .route-field-wrap { position: relative; }
+  .route-dot {
+    position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .dot-o { background: var(--brand); }
+  .dot-d { background: var(--accent); }
+  .route-input {
+    width: 100%; padding: 12px 14px 12px 33px;
+    background: var(--bg); border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--text); outline: none;
+    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, color 0.3s;
+  }
+  .route-input::placeholder { color: var(--muted); }
+  .route-input:focus { border-color: var(--brand); background: var(--surface); box-shadow: 0 0 0 3px rgba(26,95,168,0.10); }
+  .swap-btn {
+    align-self: center; width: 30px; height: 30px;
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; cursor: pointer; color: var(--muted);
+    transition: border-color 0.15s, color 0.15s, transform 0.25s var(--ease);
+  }
+  .swap-btn:hover { border-color: var(--brand); color: var(--brand); transform: rotate(180deg); }
+  .btn-search {
+    width: 100%; padding: 13px; background: var(--brand); color: #fff; border: none;
+    border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
+    margin-top: 2px; transition: background 0.15s, transform 0.12s, box-shadow 0.15s;
+  }
+  .btn-search:hover { background: var(--brand-dark); box-shadow: 0 4px 14px rgba(26,95,168,0.30); }
+  .btn-search:active { transform: scale(0.98); }
+
+  /* ARRIVAL BOX — corrige H1 */
+  .arrival-box {
+    background: var(--accent-light); border: 2px solid var(--accent);
+    border-radius: var(--radius); padding: 14px 18px;
+    display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
+  }
+  .arrival-left { flex: 1; }
+  .arrival-label { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+  .arrival-time  { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: var(--accent); line-height: 1; }
+  .arrival-sub   { font-size: 12px; color: #007A56; margin-top: 4px; }
+  .dark .arrival-sub { color: #4ecba0; }
+  .arrival-bus   { font-size: 34px; animation: float 2.5s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+
+  /* PILLS */
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .pill { font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 999px; }
+  .pill-brand  { background: var(--brand-light);  color: var(--brand);  }
+  .pill-accent { background: var(--accent-light); color: var(--accent); }
+  .pill-live   { background: var(--accent-light); color: var(--accent); animation: blink 1.8s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.45} }
+
+  /* STEPS */
+  .steps { display: flex; flex-direction: column; }
+  .step { display: flex; gap: 12px; padding-bottom: 20px; }
+  .step:last-child { padding-bottom: 0; }
+  .step-col { display: flex; flex-direction: column; align-items: center; width: 28px; flex-shrink: 0; }
+  .step-circle {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 12px;
+    flex-shrink: 0; transition: transform 0.15s;
+  }
+  .step:hover .step-circle { transform: scale(1.1); }
+  .c-walk { background: var(--bg); border: 2px solid var(--border); }
+  .c-bus  { background: var(--brand); color: #fff; }
+  .c-dest { background: var(--accent); color: #fff; }
+  .vline  { flex: 1; width: 2px; background: var(--border); margin-top: 3px; }
+  .step-body  { flex: 1; padding-top: 3px; }
+  .step-label { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .step-sub   { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* TRIP BTN — corrige H3 */
+  .trip-btn {
+    width: 100%; padding: 13px; background: var(--brand); color: #fff;
+    border: none; border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+    margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 10px;
+    position: relative; overflow: hidden;
+    transition: background 0.15s, box-shadow 0.15s, transform 0.12s;
+  }
+  .trip-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+    transform: translateX(-100%); transition: transform 0.55s var(--ease);
+  }
+  .trip-btn:hover::before { transform: translateX(100%); }
+  .trip-btn:hover { background: var(--brand-dark); box-shadow: 0 4px 16px rgba(26,95,168,0.28); }
+  .trip-btn:active { transform: scale(0.98); }
+  .free-badge { background: rgba(255,255,255,0.20); padding: 2px 10px; border-radius: 999px; font-size: 12px; }
+
+  /* MAP */
+  .map-area { display: flex; flex-direction: column; min-height: 540px; }
+  .map-topbar {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    transition: border-color 0.3s;
+  }
+  .map-topbar-title { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 600; }
+  .map-visual {
+    flex: 1; position: relative; overflow: hidden;
+    background: #dde8f5;
+    transition: background 0.3s;
+  }
+  .dark .map-visual { background: #1b2a3d; }
+  .map-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(26,95,168,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(26,95,168,0.07) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* Pins grandes e espaçados — corrige H5 */
+  .map-pin {
+    position: absolute; width: 44px; height: 44px; border-radius: 50%;
+    background: var(--brand); border: 3px solid #fff;
+    box-shadow: 0 3px 12px rgba(26,95,168,0.35);
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+    cursor: pointer; z-index: 5;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .map-pin:hover { transform: scale(1.14); box-shadow: 0 6px 20px rgba(26,95,168,0.40); }
+  .map-pin.dest { background: var(--accent); box-shadow: 0 3px 12px rgba(0,179,126,0.35); }
+  .map-pin.dest:hover { box-shadow: 0 6px 20px rgba(0,179,126,0.45); }
+  .pin-label {
+    position: absolute; top: -28px; left: 50%; transform: translateX(-50%);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 600;
+    white-space: nowrap; color: var(--text); box-shadow: var(--shadow);
+    transition: background 0.3s, border-color 0.3s, color 0.3s;
+  }
+  .bus-anim {
+    position: absolute; top: 43%; left: 46%;
+    width: 36px; height: 36px; background: var(--brand); border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.8);
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+    z-index: 4; box-shadow: 0 2px 10px rgba(26,95,168,0.40);
+    animation: busMove 4s ease-in-out infinite;
+  }
+  @keyframes busMove {
+    0%  { transform: translate(0,0); }
+    25% { transform: translate(8px,-6px); }
+    50% { transform: translate(16px,-11px); }
+    75% { transform: translate(8px,-6px); }
+    100%{ transform: translate(0,0); }
+  }
+
+  /* HORÁRIOS */
+  .horarios-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+  .h-item {
+    background: var(--bg); border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); padding: 11px 8px; text-align: center; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.3s;
+  }
+  .h-item:hover { border-color: var(--brand); background: var(--brand-light); }
+  .h-item.sel   { border-color: var(--brand); background: var(--brand-light); }
+  .h-time   { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 600; }
+  .h-status { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .h-live   { color: var(--accent); font-weight: 600; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+  .anim { animation: fadeUp 0.4s var(--ease) both; }
+  .d1{animation-delay:60ms} .d2{animation-delay:110ms} .d3{animation-delay:160ms}
+
+  footer { background: var(--surface); border-top: 1px solid var(--border); padding: 16px 24px; text-align: center; font-size: 12px; color: var(--muted); transition: background 0.3s, border-color 0.3s; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">Citta<span class="dot">Mobi</span></a>
+  <div class="nav-links">
+    <a href="index.html">Início</a>
+    <a href="busca-rotas.html" class="active">Busca de Rotas</a>
+    <a href="favoritos.html">Favoritos</a>
+  </div>
+  <div class="nav-right">
+    <button class="theme-btn" id="themeBtn" aria-label="Alternar dark mode">🌙</button>
+    <a href="login.html" class="nav-avatar" title="Meu perfil">VSA</a>
+  </div>
+</nav>
+
+<main>
+<div class="page-wrap">
+
+  <!-- SIDEBAR -->
+  <aside>
+    <div class="sidebar">
+
+      <!-- BUSCA -->
+      <div class="card card-pad anim d1">
+        <div class="card-title">🔍 Planejar rota</div>
+        <div class="route-inputs">
+          <div>
+            <label for="origin" style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:6px">Origem</label>
+            <div class="route-field-wrap">
+              <div class="route-dot dot-o"></div>
+              <input class="route-input" id="origin" type="text" value="Av. Cipriano Rodrigues" placeholder="Sua localização">
+            </div>
+          </div>
+          <button class="swap-btn" id="swapBtn" aria-label="Inverter origem e destino">⇅</button>
+          <div>
+            <label for="dest" style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:6px">Destino</label>
+            <div class="route-field-wrap">
+              <div class="route-dot dot-d"></div>
+              <input class="route-input" id="dest" type="text" value="Shopping Anália Franco" placeholder="Para onde você vai?">
+            </div>
+          </div>
+          <button class="btn-search">🔎 Buscar rota</button>
+        </div>
+      </div>
+
+      <!-- RESULTADO + CHEGADA visível — corrige H1 -->
+      <div class="card card-pad anim d2">
+        <div class="card-title">🚌 Linha 3139-10 — Rota encontrada</div>
+
+        <div class="arrival-box" aria-live="polite" aria-label="Próximo ônibus chega em 4 minutos">
+          <div class="arrival-left">
+            <div class="arrival-label">Próxima chegada no ponto</div>
+            <div class="arrival-time">4 min</div>
+            <div class="arrival-sub">✅ Localizado em tempo real</div>
+          </div>
+          <div class="arrival-bus">🚌</div>
+        </div>
+
+        <div class="pills">
+          <span class="pill pill-brand">11 min</span>
+          <span class="pill pill-brand">13 paradas</span>
+          <span class="pill pill-live">● Tempo real</span>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-col"><div class="step-circle c-walk">🚶</div><div class="vline"></div></div>
+            <div class="step-body"><div class="step-label">Sua localização</div><div class="step-sub">Caminhe 1 min (75 m) até Av. Cipriano Rodrigues, 417</div></div>
+          </div>
+          <div class="step">
+            <div class="step-col"><div class="step-circle c-bus">🚌</div><div class="vline"></div></div>
+            <div class="step-body"><div class="step-label">Linha 3139-10 — Aguarde</div><div class="step-sub">Jd. Vl. Formosa → Pça. João Mendes<br>13 paradas até Av. Reg. Feijó, 1739</div></div>
+          </div>
+          <div class="step">
+            <div class="step-col"><div class="step-circle c-walk">🚶</div><div class="vline"></div></div>
+            <div class="step-body"><div class="step-label">Desembarque — Av. Reg. Feijó, 1739</div><div class="step-sub">Caminhe 1 min (120 m) até o destino</div></div>
+          </div>
+          <div class="step">
+            <div class="step-col"><div class="step-circle c-dest">📍</div></div>
+            <div class="step-body"><div class="step-label">Shopping Anália Franco</div><div class="step-sub">Av. Reg. Feijó, 03342-000</div></div>
+          </div>
+        </div>
+
+        <!-- MODO VIAGEM gratuito — corrige H3 -->
+        <button class="trip-btn" aria-label="Ativar Modo Viagem — gratuito">
+          📡 Ativar Modo Viagem <span class="free-badge">Gratuito</span>
+        </button>
+      </div>
+
+      <!-- GRADE HORÁRIA -->
+      <div class="card card-pad anim d3">
+        <div class="card-title">🕐 Grade horária — hoje</div>
+        <div class="horarios-grid">
+          <div class="h-item sel" tabindex="0"><div class="h-time">20:34</div><div class="h-status h-live">● Ao vivo</div></div>
+          <div class="h-item" tabindex="0"><div class="h-time">21:04</div><div class="h-status">Programado</div></div>
+          <div class="h-item" tabindex="0"><div class="h-time">21:34</div><div class="h-status">Programado</div></div>
+          <div class="h-item" tabindex="0"><div class="h-time">22:00</div><div class="h-status">Programado</div></div>
+          <div class="h-item" tabindex="0"><div class="h-time">22:30</div><div class="h-status">Programado</div></div>
+          <div class="h-item" tabindex="0"><div class="h-time">23:00</div><div class="h-status">Programado</div></div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- MAPA -->
+  <section>
+    <div class="card map-area anim d1">
+      <div class="map-topbar">
+        <span class="map-topbar-title">Mapa da rota</span>
+        <span class="pill pill-live">● Linha 3139-10 ao vivo</span>
+      </div>
+      <div class="map-visual" aria-label="Mapa da rota linha 3139-10">
+        <div class="map-grid"></div>
+        <svg class="map-svg" viewBox="0 0 700 480" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <line x1="0" y1="370" x2="700" y2="370" stroke="rgba(255,255,255,0.18)" stroke-width="22"/>
+          <line x1="0" y1="230" x2="700" y2="230" stroke="rgba(255,255,255,0.13)" stroke-width="14"/>
+          <line x1="155" y1="0"  x2="155" y2="480" stroke="rgba(255,255,255,0.13)" stroke-width="12"/>
+          <line x1="490" y1="0"  x2="490" y2="480" stroke="rgba(255,255,255,0.10)" stroke-width="9"/>
+          <path d="M 105 395 C 195 375 305 305 415 235 C 505 175 585 135 638 112"
+            fill="none" stroke="#1A5FA8" stroke-width="7" stroke-linecap="round" opacity="0.88"/>
+          <path d="M 65 435 L 105 395" fill="none" stroke="#6B7280" stroke-width="3" stroke-dasharray="7 5"/>
+          <path d="M 638 112 L 672 84" fill="none" stroke="#6B7280" stroke-width="3" stroke-dasharray="7 5"/>
+        </svg>
+        <!-- Pins grandes e bem espaçados — corrige H5 -->
+        <div class="map-pin" style="bottom:19%;left:7%">
+          <div class="pin-label">Partida</div>🔵
+        </div>
+        <div class="map-pin" style="bottom:37%;left:48%">
+          <div class="pin-label">Parada</div>🚏
+        </div>
+        <div class="map-pin dest" style="top:13%;right:6%">
+          <div class="pin-label">Destino</div>📍
+        </div>
+        <div class="bus-anim" aria-hidden="true">🚌</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>Redesign com Propósito: da Dor do Usuário à Interface Funcional · Projeto A3  · 2026</footer>
+
+<script>
+  // Dark mode
+  const btn = document.getElementById('themeBtn');
+  function applyTheme(t) {
+    document.body.classList.toggle('dark', t === 'dark');
+    btn.textContent = t === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem('cm-theme', t);
+  }
+  const saved = localStorage.getItem('cm-theme') || (window.matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+  applyTheme(saved);
+  btn.addEventListener('click', () => applyTheme(document.body.classList.contains('dark') ? 'light' : 'dark'));
+
+  // Swap inputs com microinteração
+  document.getElementById('swapBtn').addEventListener('click', function() {
+    const o = document.getElementById('origin');
+    const d = document.getElementById('dest');
+    [o.value, d.value] = [d.value, o.value];
+    [o, d].forEach(el => {
+      el.style.transition = 'color 0.25s';
+      el.style.color = 'var(--accent)';
+      setTimeout(() => el.style.color = '', 300);
+    });
+  });
+
+  // Horário select
+  document.querySelectorAll('.h-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.h-item').forEach(i => i.classList.remove('sel'));
+      item.classList.add('sel');
+    });
+    item.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') item.click(); });
+  });
+</script>
+</body>
+</html>
